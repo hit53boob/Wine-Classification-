@@ -65,39 +65,39 @@ elif page == 'Training':
             ('pca', PCA(n_components=n_components)),
             ('forest', RandomForestClassifier(n_estimators=n_estimators, random_state=int(seed)))
         ])
-        # 5-Fold Stratified Cross-Validation
-       cv = StratifiedKFold(
-       n_splits=5,
-       shuffle=True,
-       random_state=int(seed)
-)
+            # 5-Fold Stratified Cross-Validation
+           cv = StratifiedKFold(
+           n_splits=5,
+           shuffle=True,
+           random_state=int(seed)
+            )
 
-# Random Forest Before PCA
-   cv_before = cross_val_score(
-      before,
-      X_train,
-      y_train,
-      cv=cv,
-      scoring="accuracy"
-)
-
-# Random Forest After PCA
-   cv_after = cross_val_score(
-     after,
-     X_train,
-     y_train,
-     cv=cv,
-     scoring="accuracy"
-)
+        # Random Forest Before PCA
+           cv_before = cross_val_score(
+              before,
+              X_train,
+              y_train,
+              cv=cv,
+              scoring="accuracy"
+            )
+        
+        # Random Forest After PCA
+           cv_after = cross_val_score(
+             after,
+             X_train,
+             y_train,
+             cv=cv,
+             scoring="accuracy"
+        )
         before.fit(X_train, y_train)
         after.fit(X_train, y_train)
-       st.session_state.trained = {
-    'Before PCA': before,
-    'After PCA': after,
-    'X_test': X_test,
-    'y_test': y_test,
-    'cv_before': cv_before,
-    'cv_after': cv_after
+               st.session_state.trained = {
+            'Before PCA': before,
+            'After PCA': after,
+            'X_test': X_test,
+            'y_test': y_test,
+            'cv_before': cv_before,
+            'cv_after': cv_after
 }
         st.session_state.settings = settings
         st.success('Both models trained successfully! Open Comparison or Prediction.')
