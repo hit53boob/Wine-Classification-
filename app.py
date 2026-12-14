@@ -66,28 +66,28 @@ elif page == 'Training':
             ('forest', RandomForestClassifier(n_estimators=n_estimators, random_state=int(seed)))
         ])
         # 5-Fold Stratified Cross-Validation
-cv = StratifiedKFold(
-    n_splits=5,
-    shuffle=True,
-    random_state=int(seed)
+       cv = StratifiedKFold(
+       n_splits=5,
+       shuffle=True,
+       random_state=int(seed)
 )
 
 # Random Forest Before PCA
-cv_before = cross_val_score(
-    before,
-    X_train,
-    y_train,
-    cv=cv,
-    scoring="accuracy"
+   cv_before = cross_val_score(
+      before,
+      X_train,
+      y_train,
+      cv=cv,
+      scoring="accuracy"
 )
 
 # Random Forest After PCA
-cv_after = cross_val_score(
-    after,
-    X_train,
-    y_train,
-    cv=cv,
-    scoring="accuracy"
+   cv_after = cross_val_score(
+     after,
+     X_train,
+     y_train,
+     cv=cv,
+     scoring="accuracy"
 )
         before.fit(X_train, y_train)
         after.fit(X_train, y_train)
