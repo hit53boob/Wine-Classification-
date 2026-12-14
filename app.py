@@ -8,7 +8,11 @@ import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 from sklearn.datasets import load_wine
-from sklearn.model_selection import train_test_split
+from sklearn.model_selection import (
+    train_test_split,
+    StratifiedKFold,
+    cross_val_score
+)
 from sklearn.preprocessing import StandardScaler
 from sklearn.decomposition import PCA
 from sklearn.ensemble import RandomForestClassifier
@@ -61,9 +65,40 @@ elif page == 'Training':
             ('pca', PCA(n_components=n_components)),
             ('forest', RandomForestClassifier(n_estimators=n_estimators, random_state=int(seed)))
         ])
+        # 5-Fold Stratified Cross-Validation
+cv = StratifiedKFold(
+    n_splits=5,
+    shuffle=True,
+    random_state=int(seed)
+)
+
+# Random Forest Before PCA
+cv_before = cross_val_score(
+    before,
+    X_train,
+    y_train,
+    cv=cv,
+    scoring="accuracy"
+)
+
+# Random Forest After PCA
+cv_after = cross_val_score(
+    after,
+    X_train,
+    y_train,
+    cv=cv,
+    scoring="accuracy"
+)
         before.fit(X_train, y_train)
         after.fit(X_train, y_train)
-        st.session_state.trained = {'Before PCA': before, 'After PCA': after, 'X_test': X_test, 'y_test': y_test}
+       st.session_state.trained = {
+    'Before PCA': before,
+    'After PCA': after,
+    'X_test': X_test,
+    'y_test': y_test,
+    'cv_before': cv_before,
+    'cv_after': cv_after
+}
         st.session_state.settings = settings
         st.success('Both models trained successfully! Open Comparison or Prediction.')
     if 'trained' not in st.session_state:
@@ -83,6 +118,51 @@ elif page == 'Comparison':
         st.subheader('Test set performance')
         st.dataframe(results.style.format('{:.3f}'), use_container_width=True)
         st.bar_chart(results)
+                # Cross-Validation Results
+st.subheader("5-Fold Cross-Validation Results")
+
+cv_before = trained["cv_before"]
+cv_after = trained["cv_after"]
+
+cv_results = pd.DataFrame({
+    "Fold": [1, 2, 3, 4, 5],
+    "Before PCA": cv_before,
+    "After PCA": cv_after
+})
+
+st.dataframe(cv_results)
+
+# Cross-Validation Comparison Chart
+st.subheader("Cross-Validation Accuracy Comparison")
+
+st.line_chart(
+    cv_results.set_index("Fold")
+)
+
+# Mean and Standard Deviation
+st.subheader("Cross-Validation Summary")
+
+summary = pd.DataFrame({
+    "Model": [
+        "Random Forest Before PCA",
+        "Random Forest After PCA"
+    ],
+    "Mean Accuracy": [
+        cv_before.mean(),
+        cv_after.mean()
+    ],
+    "Standard Deviation": [
+        cv_before.std(),
+        cv_after.std()
+    ]
+})
+
+st.dataframe(
+    summary.style.format({
+        "Mean Accuracy": "{:.4f}",
+        "Standard Deviation": "{:.4f}"
+    })
+)    
         st.caption('Macro averages treat each wine class equally. Scores depend on the selected split and settings.')
         for label in ['Before PCA', 'After PCA']:
             st.subheader(f'Confusion matrix: {label}')
